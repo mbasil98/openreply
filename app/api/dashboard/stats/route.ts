@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getCurrentUserId, getCurrentWorkspaceId } from "@/lib/auth";
+import { getRequestUserId, getRequestWorkspaceId } from "@/lib/api-key";
 import { prisma } from "@/lib/db/client";
 import {
   calculateCtr,
@@ -8,7 +8,7 @@ import {
 } from "@/lib/tracking/analytics";
 
 export async function GET(request: NextRequest) {
-  const workspaceId = await getCurrentWorkspaceId();
+  const workspaceId = await getRequestWorkspaceId(request);
   if (!workspaceId) {
     return NextResponse.json(
       { success: false, error: "Unauthorized" },
@@ -16,7 +16,7 @@ export async function GET(request: NextRequest) {
     );
   }
 
-  const userId = await getCurrentUserId();
+  const userId = await getRequestUserId(request);
 
   const now = new Date();
   const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());

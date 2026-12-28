@@ -1,6 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { getCurrentWorkspaceId } from "@/lib/auth";
+import {
+  getRequestWorkspaceContext,
+  getRequestWorkspaceId,
+} from "@/lib/api-key";
 import { prisma } from "@/lib/db/client";
 import { calculateCtr, normalizeTopKeywords } from "@/lib/tracking/analytics";
 import { buildTrackedUrl } from "@/lib/tracking/message";
@@ -122,7 +125,7 @@ const updateAutomationSchema = z.object({
 });
 
 export async function GET(request: NextRequest) {
-  const workspaceId = await getCurrentWorkspaceId();
+  const workspaceId = await getRequestWorkspaceId(request);
   if (!workspaceId) {
     return NextResponse.json(
       { success: false, error: "Unauthorized" },
@@ -276,7 +279,7 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
-  const context = await getCurrentWorkspaceContext();
+  const context = await getRequestWorkspaceContext(request);
   if (!context) {
     return NextResponse.json(
       { success: false, error: "Unauthorized" },
@@ -446,7 +449,7 @@ export async function POST(request: NextRequest) {
 }
 
 export async function PATCH(request: NextRequest) {
-  const context = await getCurrentWorkspaceContext();
+  const context = await getRequestWorkspaceContext(request);
   if (!context) {
     return NextResponse.json(
       { success: false, error: "Unauthorized" },
@@ -607,6 +610,7 @@ export async function PATCH(request: NextRequest) {
   return NextResponse.json({ success: true, data: updated });
 }
 
+// Deleting is permanent, so it needs a signed-in browser; API keys are refused.
 export async function DELETE(request: NextRequest) {
   const context = await getCurrentWorkspaceContext();
   if (!context) {

@@ -4,10 +4,8 @@ import { prisma } from "@/lib/db/client";
 import { getWorkspaceInstagramAccount } from "@/lib/instagram-accounts";
 import { generateReportShareSlug } from "@/lib/reports/share";
 import { generateTrackedLinkSlug } from "@/lib/tracking/server";
-import {
-  canManageWorkspace,
-  getCurrentWorkspaceContext,
-} from "@/lib/workspace-access";
+import { getRequestWorkspaceContext } from "@/lib/api-key";
+import { canManageWorkspace } from "@/lib/workspace-access";
 
 const campaignSchema = z.object({
   postId: z.string().min(1),
@@ -28,7 +26,7 @@ const importSchema = z.object({
 });
 
 export async function POST(request: NextRequest) {
-  const context = await getCurrentWorkspaceContext();
+  const context = await getRequestWorkspaceContext(request);
   if (!context) {
     return NextResponse.json(
       { success: false, error: "Unauthorized" },
